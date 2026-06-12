@@ -1,0 +1,28 @@
+import pandas as pd
+data = pd.read_csv("supermarket_sales.csv")
+print(data.head())
+print(data.info())
+print("Missing Values:")
+print(data.isnull().sum())
+data = data.drop_duplicates()
+print("Duplicates removed successfully")
+print("Shape after removing duplicates:", data.shape)
+for column in data.select_dtypes(include=['int64', 'float64']).columns:
+    data[column] = data[column].fillna(data[column].mean())
+for column in data.select_dtypes(include=['object']).columns:
+    data[column] = data[column].fillna("Unknown")
+print("Missing values handled successfully")
+data.to_csv("cleaned_supermarket_sales.csv", index=False)
+print("Cleaned file saved successfully")
+report = data.describe()
+report.to_csv("summary_report.csv")
+print("Summary report saved successfully")
+import matplotlib.pyplot as plt
+sales_by_city = data.groupby("City")["Total"].sum()
+sales_by_city.plot(kind="bar")
+plt.title("Sales by City")
+plt.xlabel("City")
+plt.ylabel("Total Sales")
+plt.tight_layout()
+plt.savefig("sales_by_city.png")
+plt.show()
